@@ -13,19 +13,29 @@ connectDB();
 
 const app = express();
 
-// Allow multiple local frontend origins (5173 and 5174) and keep credentials enabled
+// Allow local development and production origins
 const allowedOrigins = [
     'http://localhost:5173',
-    'http://localhost:5174'
+    'http://localhost:5174',
+    'http://localhost:3000',
+    // Add your frontend domain when you deploy it
+    // 'https://your-frontend-domain.netlify.app'
 ];
 
 app.use(cors({
     origin: function (origin, callback) {
-        // Allow requests with no origin like mobile apps or curl
+        // Allow requests with no origin (like mobile apps, curl, Postman)
         if (!origin) return callback(null, true);
+        
+        // In production, be more permissive for testing
+        if (process.env.NODE_ENV !== 'production') {
+            return callback(null, true);
+        }
+        
         if (allowedOrigins.indexOf(origin) !== -1) {
             return callback(null, true);
         } else {
+            console.log('CORS blocked origin:', origin);
             return callback(new Error('CORS policy: This origin is not allowed'));
         }
     },
@@ -33,8 +43,29 @@ app.use(cors({
 }));
 app.use(express.json());
 
-// Simple test route
-app.get('/', (req, res) => res.send('Backend is running'));
+// Health check routes
+app.get('/', (req, res) => {
+    res.json({ 
+        message: 'Blood Donation Backend is running!',
+        timestamp: new Date().toISOString(),
+        env: process.env.NODE_ENV || 'development'
+    });
+});
+
+app.get('/api', (req, res) => {
+    res.json({ 
+        message: 'Blood Donation API is active',
+        version: '1.0.0',
+        endpoints: [
+            '/api/auth/login',
+            '/api/auth/register', 
+            '/api/auth/user',
+            '/api/healthcare/register',
+            '/api/donation/register',
+            '/api/blood/availability'
+        ]
+    });
+});
 
 // Routes
 app.use("/api/auth", authRoutes);
