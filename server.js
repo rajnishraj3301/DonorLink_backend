@@ -18,6 +18,7 @@ const allowedOrigins = [
     'http://localhost:5173',
     'http://localhost:5174',
     'http://localhost:3000',
+    'https://donor-link-frontend-35e1.vercel.app'
     // Add your frontend domain when you deploy it
     // 'https://your-frontend-domain.netlify.app'
 ];
